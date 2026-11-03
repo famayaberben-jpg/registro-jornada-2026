@@ -1251,6 +1251,20 @@
   var medicas = loadMed();
   var medEditId = null;
 
+  // Base de horas médicas (se aplica una sola vez por navegador)
+  (function aplicarBaseMed() {
+    var ID = "medicas-2026-11-03", K = "registro-jornada:medicas-base";
+    var hecho = null;
+    try { hecho = localStorage.getItem(K); } catch (e) {}
+    if (hecho === ID) return;
+    [["2026-05-06", 8], ["2026-09-22", 8]].forEach(function (b) {
+      var existe = medicas.some(function (m) { return m.fecha === b[0]; });
+      if (!existe) medicas.push({ id: uid(), fecha: b[0], horas: b[1], motivo: "" });
+    });
+    saveMed(medicas);
+    try { localStorage.setItem(K, ID); } catch (e) {}
+  })();
+
   function medDelAnio(year) {
     return medicas
       .filter(function (m) { return m.fecha.slice(0, 4) === String(year); })
