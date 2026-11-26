@@ -737,6 +737,13 @@
         </div>
         <div class="export-status" id="import-status"></div>
       </section>
+
+      <section class="block">
+        <h2>Borrar todos los datos</h2>
+        <p class="export-copy">Elimina de este dispositivo todas las jornadas, vacaciones y horas médicas, para dejar la app vacía. Descarga antes una copia (.json) si quieres conservarlos.</p>
+        <button class="ghost" id="btn-borrar-todo" style="color:var(--danger);border-color:var(--danger);">Borrar todos los datos</button>
+        <div class="export-status" id="borrar-status"></div>
+      </section>
     </section>
 
   </main>
@@ -1690,6 +1697,31 @@
     } catch (e) {
       status.textContent = "No se pudo generar el archivo.";
     }
+  });
+
+  // ---------- Borrar todos los datos ----------
+  document.getElementById("btn-borrar-todo").addEventListener("click", function () {
+    var status = document.getElementById("borrar-status");
+    if (!window.confirm("¿Borrar TODAS las jornadas, vacaciones y horas médicas de este dispositivo? No se puede deshacer.")) return;
+    if (!window.confirm("Última confirmación: ¿seguro que quieres dejar la app vacía?")) return;
+
+    jornadas = [];
+    vacaciones = [];
+    medicas = [];
+    saveJornadas(jornadas);
+    saveVac(vacaciones);
+    saveMed(medicas);
+    // Marca la base inicial como ya aplicada para que no vuelva a cargarse
+    try {
+      localStorage.setItem(SEED_KEY, SEED_ID);
+      localStorage.setItem("registro-jornada:medicas-base", "medicas-2026-11-03");
+    } catch (e) {}
+
+    editingId = null;
+    resetFormVac();
+    resetFormMed();
+    renderAll();
+    status.textContent = "Todos los datos se han borrado.";
   });
 
   // ---------- Exportar copia JSON ----------
